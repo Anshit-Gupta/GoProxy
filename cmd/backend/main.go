@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"flag"
 )
 
 func handler( w http.ResponseWriter , r *http.Request){
@@ -15,10 +16,16 @@ fmt.Fprint(w,r.URL.RawQuery)
 
 
 func main(){
+   port := flag.String("port",":8081","port to listen on")
+
+   flag.Parse()
+
 	http.HandleFunc("/",handler)
-	err := http.ListenAndServe(":8081",nil)
-	if err!=nil{
-		log.Fatal("failed to connect to backend") 
-	}   
+	fmt.Printf("backend running on port %v \n",*port) 
+	err := http.ListenAndServe(*port,nil)
+	if err != nil {
+    log.Fatal(err)
+    }
+	  
 }
 

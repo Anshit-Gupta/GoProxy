@@ -3,12 +3,15 @@ package proxy
 import (
 	"io"
 	"net/http"
-	
+
+	"github.com/Anshit-Gupta/GoProxy/internal/balancer"
 )
 
 func HandleRequest(w http.ResponseWriter , r *http.Request){
+
+	backend:=balancer.Next()
 	 
-     req,err:=http.NewRequest(r.Method,"http://localhost:8081"+ r.URL.RequestURI(),r.Body)
+     req,err:=http.NewRequest(r.Method,backend+ r.URL.RequestURI(),r.Body)
 	 if err!=nil{
          http.Error(w ,"Bad Request",http.StatusBadRequest)
          return

@@ -1,0 +1,71 @@
+What are we building ? 
+
+
+>Reverse proxy + load balancer 
+round robin 
+health checks 
+health based backend selection 
+
+
+Accept incoming HTTP requests.
+
+
+
+Choose a backend using Round Robin.
+
+
+
+Forward requests using Go's reverse proxy functionality.
+
+
+
+Monitor backend health and avoid unhealthy servers.
+
+
+io.Reader — a source of data.
+
+
+
+io.Writer — a destination for data.
+
+
+
+io.Copy — transfers data between them.
+
+
+proxy has two responsibilities: acting as an HTTP server and acting as an HTTP client.
+
+
+resp.Body is an io.ReadCloser — it wraps the underlying TCP connection. Closing it signals to the HTTP transport that you're done with that connection, so it can be returned to the connection pool for reuse
+
+
+//issue with http.get , is obvioouly it only sends get methd request so we need to create a custom request accordingly 
+
+
+io.Copy(w, resp.Body) copies the backend's response body to the original client through our proxy, rather than just storing it in the proxy.
+
+So when you write:
+resp, err := http.DefaultClient.Do(req) , it does not select backend , for now it is done by the url like the localhost and later 
+we will do something like backend := balancer.next()
+
+
+You're essentially saying:
+Use Go's default HTTP client to execute this HTTP request and give me the response.
+
+The load balancer is responsible for selection, and the HTTP client is responsible for communication.
+
+
+Content-Type: application/json      ← request header
+Authorization: Bearer abc123        ← request header
+
+Content-Type: application/json      ← response header
+Set-Cookie: session=xyz             ← response header
+
+Headers are essentially metadata associated with HTTP requests and responses.
+Without forwarding these, the request body might reach the backend, but the backend might not know how to interpret it.
+
+flag package in Go is the standard library tool for parsing command-line flags, allowing programs to accept named parameters (e.g., -name=value) to modify behavior
+
+flag.String(name, default, usage)
+flag.String() returns a pointer to a string, which is why you're using *port when accessing its value.
+
