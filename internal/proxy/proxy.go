@@ -9,9 +9,13 @@ import (
 
 func HandleRequest(w http.ResponseWriter , r *http.Request){
 
-	backend:=balancer.Next()
+	backend,healthy:=balancer.Next()
+	if !healthy{
+      http.Error(w ,"No healthy backends availabe ",http.StatusServiceUnavailable)
+         return
+	}
 	 
-     req,err:=http.NewRequest(r.Method,backend+ r.URL.RequestURI(),r.Body)
+     req,err:=http.NewRequest(r.Method,backend.Url+ r.URL.RequestURI(),r.Body)
 	 if err!=nil{
          http.Error(w ,"Bad Request",http.StatusBadRequest)
          return
