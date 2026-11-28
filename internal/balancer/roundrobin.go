@@ -16,6 +16,9 @@ var backends = []Backend{}
 var mu sync.Mutex
 
 func Init(urls []string) {
+	backends = []Backend{}
+    current = -1
+
 	for _, url := range urls {
 		backends = append(backends, Backend{
 			Url:    url,
