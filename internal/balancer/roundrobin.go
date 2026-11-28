@@ -1,40 +1,46 @@
 package balancer
 
-import(
+import (
 	"sync"
-	
 )
 
-var current int =0  
+var current int = 0
 
-type Backend struct{
-	Url string
-	Health bool 
+type Backend struct {
+	Url    string
+	Health bool
+}
 
-}
-var backends=[]Backend{
-		{"http://localhost:8081",true},
-         {"http://localhost:8082", true},
-    {"http://localhost:8083", true},
-}
+var backends = []Backend{}
+
 var mu sync.Mutex
-func Next()(Backend,bool){
-	
+
+func Init(urls []string) {
+	for _, url := range urls {
+		backends = append(backends, Backend{
+			Url:    url,
+			Health: true,
+		})
+	}
+}
+func Next() (Backend, bool) {
 
 	mu.Lock()
 	defer mu.Unlock()
-	current=(current+1)% len(backends)
-	count:=0
-	for backends[current].Health == false && count<len(backends) {
-       current=(current+1)% len(backends)
-	   count++
+	 if len(backends) == 0 {
+        return Backend{}, false
+    }   //for edge cases when backends=0 so we cant do %
+	current = (current + 1) % len(backends)
+	count := 0
+	for backends[current].Health == false && count < len(backends) {
+		current = (current + 1) % len(backends)
+		count++
 	}
 
-	if backends[current].Health{
-       return backends[current],true
-	}else{
-		return Backend{},false 
+	if backends[current].Health {
+		return backends[current], true
+	} else {
+		return Backend{}, false
 	}
 
-	
 }
