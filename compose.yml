@@ -1,0 +1,22 @@
+services:
+  proxy:
+   build:
+     context: .
+     dockerfile: dockerfile
+   ports:
+    - "8080:8080"  
+   command: 
+    - "-urls=http://backend1:8081,http://backend2:8081,http://backend3:8081"
+
+  backend1:
+    build:
+      context: .
+      dockerfile: dockerfile.backend
+  backend2:
+    build:
+      context: .
+      dockerfile: dockerfile.backend   
+  backend3:
+    build:
+      context: .
+      dockerfile: dockerfile.backend

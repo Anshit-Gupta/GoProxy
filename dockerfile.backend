@@ -1,0 +1,21 @@
+FROM golang:1.27.1 AS builder
+
+WORKDIR /app
+
+COPY go.mod   ./
+
+RUN go mod download
+
+COPY . . 
+
+RUN CGO_ENABLED=0 go build -o gobackend ./cmd/backend
+
+#runtime stage 
+
+FROM scratch
+
+COPY --from=builder /app/gobackend . 
+
+EXPOSE 8081
+
+ENTRYPOINT [ "./gobackend" ]
